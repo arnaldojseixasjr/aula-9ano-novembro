@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciclo VIVA • 9º Ano • Execução e Auditoria de Resultados</title>
+<style>
+  :root{
+    --azul:#004c93;
+    --verde:#27a636;
+    --laranja:#ef7216;
+    --bg:#f8fafc;
+    --bg-card:#ffffff;
+    --texto:#0f172a;
+    --texto-suave:#475569;
+    --borda:#e2e8f0;
+    --sombra:0 10px 30px rgba(15,23,42,.08);
+    --sombra-soft:0 4px 14px rgba(0,76,147,.08);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--texto);
+    line-height:1.5;
+    overflow:hidden;
+  }
+
+  /* ===== Topbar ===== */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    background:var(--azul);
+    color:#fff;
+    box-shadow:0 4px 18px rgba(0,76,147,.25);
+  }
+  .topbar-inner{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:12px clamp(12px,3vw,28px);
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;align-items:center;gap:12px;
+    font-weight:700;
+    font-size:clamp(.85rem,2vw,1.1rem);
+    letter-spacing:.2px;
+  }
+  .brand .dot{width:12px;height:12px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 3px rgba(39,166,54,.25);flex:none;}
+  .brand .accent{color:var(--laranja);}
+
+  .nav{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .nav button{
+    border:none;background:transparent;color:#dbeafe;
+    font-size:clamp(.72rem,1.6vw,.9rem);
+    font-weight:600;
+    padding:8px 12px;border-radius:10px;cursor:pointer;
+    transition:background .2s,color .2s,transform .15s;
+    white-space:nowrap;
+  }
+  .nav button:hover{background:rgba(255,255,255,.12);color:#fff;}
+  .nav button.active{background:var(--verde);color:#fff;box-shadow:0 2px 8px rgba(39,166,54,.4);}
+  .nav .sep{width:1px;height:24px;background:rgba(255,255,255,.25);margin:0 4px;}
+  .nav .arrow{
+    background:var(--laranja);color:#fff;font-weight:700;
+    padding:8px 14px;
+  }
+  .nav .arrow:hover{background:#d9650f;color:#fff;}
+  .nav .arrow:disabled{background:#1e3a5f;color:#7a9cc6;cursor:not-allowed;box-shadow:none;}
+
+  /* ===== Stage ===== */
+  .stage{
+    position:fixed;
+    top:84px;left:0;right:0;bottom:48px;
+    overflow:hidden;
+  }
+  .slides{
+    display:flex;height:100%;
+    transition:transform .55s cubic-bezier(.22,.61,.36,1);
+    will-change:transform;
+  }
+  .slide{
+    flex:0 0 100%;height:100%;
+    padding:clamp(16px,3vw,40px) clamp(20px,5vw,64px) clamp(16px,3vw,40px);
+    overflow-y:auto;
+    display:flex;flex-direction:column;
+  }
+  .slide::-webkit-scrollbar{width:10px;}
+  .slide::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:8px;}
+  .slide::-webkit-scrollbar-track{background:transparent;}
+
+  .slide-inner{
+    max-width:1100px;width:100%;margin:auto;
+  }
+
+  /* ===== Tipografia ===== */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:clamp(.75rem,1.8vw,.95rem);
+    font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--azul);
+    margin-bottom:14px;
+  }
+  .eyebrow .bar{width:34px;height:4px;border-radius:4px;background:var(--laranja);}
+  .eyebrow .bar.green{background:var(--verde);}
+  h1.slide-title{
+    font-size:clamp(2rem,5.2vw,3.5rem);
+    line-height:1.08;font-weight:800;
+    color:var(--texto);letter-spacing:-.5px;
+    margin-bottom:18px;
+  }
+  h2.slide-title{
+    font-size:clamp(1.6rem,4vw,2.6rem);
+    line-height:1.12;font-weight:800;
+    color:var(--texto);letter-spacing:-.5px;
+    margin-bottom:16px;
+  }
+  .lead{
+    font-size:clamp(1.05rem,2.2vw,1.4rem);
+    color:var(--texto-suave);
+    max-width:70ch;
+    margin-bottom:24px;
+  }
+
+  /* ===== Cards ===== */
+  .grid{display:grid;gap:18px;}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--borda);
+    border-radius:var(--radius);
+    padding:clamp(16px,2vw,24px);
+    box-shadow:var(--sombra-soft);
+    border-left:6px solid var(--azul);
+  }
+  .card.green{border-left-color:var(--verde);}
+  .card.orange{border-left-color:var(--laranja);}
+  .card h3{
+    font-size:clamp(1.05rem,2vw,1.3rem);
+    color:var(--azul);font-weight:700;margin-bottom:10px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .card.green h3{color:var(--verde);}
+  .card.orange h3{color:var(--laranja);}
+  .card p, .card li{font-size:clamp(.95rem,1.6vw,1.08rem);color:var(--texto);}
+  .card .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:34px;height:34px;border-radius:10px;
+    background:var(--azul);color:#fff;font-weight:800;font-size:1rem;flex:none;
+  }
+  .card.green .num{background:var(--verde);}
+  .card.orange .num{background:var(--laranja);}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+  .card ul li{position:relative;padding-left:22px;}
+  .card ul li::before{
+    content:"";position:absolute;left:0;top:.55em;
+    width:10px;height:10px;border-radius:3px;background:var(--azul);
+  }
+  .card.green ul li::before{background:var(--verde);}
+  .card.orange ul li::before{background:var(--laranja);}
+
+  /* ===== Compare table ===== */
+  .compare{
+    width:100%;border-collapse:separate;border-spacing:0;
+    background:var(--bg-card);border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--sombra);margin-top:8px;
+  }
+  .compare th,.compare td{
+    padding:clamp(12px,1.6vw,18px);
+    text-align:left;font-size:clamp(.9rem,1.6vw,1.05rem);
+  }
+  .compare thead th{
+    background:var(--azul);color:#fff;font-weight:700;
+  }
+  .compare thead th.plan{background:#0b5fa8;}
+  .compare thead th.real{background:var(--verde);}
+  .compare tbody tr:nth-child(even){background:#f1f5f9;}
+  .compare td:first-child{font-weight:700;color:var(--texto);}
+  .compare td.neg{color:#b91c1c;font-weight:700;}
+  .compare td.pos{color:var(--verde);font-weight:700;}
+
+  /* ===== Bloco 4 ciclo ===== */
+  .cycle{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+    margin-top:10px;
+  }
+  .cycle .step{
+    background:var(--bg-card);border:1px solid var(--borda);border-radius:14px;
+    padding:18px;position:relative;box-shadow:var(--sombra-soft);
+  }
+  .cycle .step .badge{
+    position:absolute;top:-14px;left:18px;
+    width:32px;height:32px;border-radius:50%;
+    background:var(--laranja);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:.95rem;
+    box-shadow:0 4px 10px rgba(239,114,22,.4);
+  }
+  .cycle .step h4{color:var(--azul);font-size:1.05rem;margin:6px 0 8px;}
+  .cycle .step p{font-size:.95rem;color:var(--texto-suave);}
+
+  /* ===== Bloco 5 atividade ===== */
+  .scenario{
+    background:linear-gradient(135deg,#fffaf3 0%,#fff 100%);
+    border:1px solid #ffe2c2;
+    border-left:6px solid var(--laranja);
+    border-radius:var(--radius);
+    padding:clamp(18px,2vw,28px);
+    box-shadow:var(--sombra-soft);
+    margin-bottom:22px;
+  }
+  .scenario h3{
+    color:var(--laranja);font-size:clamp(1.15rem,2.2vw,1.45rem);
+    margin-bottom:12px;display:flex;align-items:center;gap:10px;
+  }
+  .scenario p{font-size:clamp(1rem,1.8vw,1.15rem);color:var(--texto);margin-bottom:10px;}
+  .scenario .tag{
+    display:inline-block;background:var(--laranja);color:#fff;
+    font-weight:700;font-size:.78rem;letter-spacing:.5px;
+    padding:4px 10px;border-radius:20px;margin-bottom:10px;text-transform:uppercase;
+  }
+  .badges-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--borda);
+    border-radius:30px;padding:8px 14px;font-weight:600;
+    font-size:clamp(.85rem,1.5vw,.98rem);color:var(--texto);
+  }
+  .pill .ico{width:10px;height:10px;border-radius:50%;background:var(--laranja);}
+  .pill.g .ico{background:var(--verde);}
+  .pill.b .ico{background:var(--azul);}
+
+  .tasks{counter-reset:task;}
+  .task{
+    counter-increment:task;
+    background:var(--bg-card);border:1px solid var(--borda);border-radius:var(--radius);
+    padding:clamp(16px,2vw,22px);margin-bottom:14px;
+    box-shadow:var(--sombra-soft);
+    border-top:5px solid var(--verde);
+    display:flex;gap:16px;align-items:flex-start;
+  }
+  .task::before{
+    content:counter(task);
+    flex:none;
+    width:46px;height:46px;border-radius:14px;
+    background:var(--verde);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.4rem;
+  }
+  .task h3{color:var(--verde);font-size:clamp(1.05rem,2vw,1.25rem);margin-bottom:6px;}
+  .task p{font-size:clamp(.95rem,1.6vw,1.08rem);color:var(--texto);}
+
+  /* ===== Bloco 1 hero ===== */
+  .hero-block{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;
+  }
+  .hero-visual{
+    background:linear-gradient(135deg,var(--azul) 0%,#0b5fa8 100%);
+    border-radius:24px;padding:32px;color:#fff;
+    box-shadow:var(--sombra);position:relative;overflow:hidden;
+  }
+  .hero-visual::after{
+    content:"";position:absolute;right:-40px;bottom:-40px;
+    width:180px;height:180px;border-radius:50%;
+    background:rgba(39,166,54,.35);
+  }
+  .hero-visual::before{
+    content:"";position:absolute;right:30px;top:-30px;
+    width:120px;height:120px;border-radius:50%;
+    background:rgba(239,114,22,.25);
+  }
+  .hero-visual .mini{
+    position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;
+  }
+  .hero-visual .row{
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    border-radius:12px;padding:12px 16px;font-weight:600;font-size:clamp(.95rem,1.8vw,1.1rem);
+    backdrop-filter:blur(4px);
+  }
+  .hero-visual .row .k{color:#bbd9ff;}
+  .hero-visual .row .v{float:right;color:#fff;}
+  .hero-visual .row.ok .v{color:#b8f5c1;}
+
+  /* ===== Footer progress ===== */
+  .footerbar{
+    position:fixed;bottom:0;left:0;right:0;z-index:50;
+    background:#fff;border-top:1px solid var(--borda);
+    padding:8px clamp(16px,4vw,32px);
+    display:flex;align-items:center;gap:14px;
+  }
+  .progress-track{
+    flex:1;height:8px;background:#e2e8f0;border-radius:10px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,var(--azul),var(--verde) 70%,var(--laranja));
+    width:0;border-radius:10px;transition:width .45s ease;
+  }
+  .step-counter{font-weight:700;color:var(--texto-suave);font-size:.9rem;white-space:nowrap;}
+  .step-counter b{color:var(--azul);}
+
+  /* ===== Bloco encerramento ===== */
+  .closing{
+    text-align:center;
+    background:linear-gradient(135deg,var(--azul),#0b5fa8);
+    color:#fff;border-radius:24px;padding:clamp(28px,4vw,48px);
+    box-shadow:var(--sombra);
+  }
+  .closing h2{color:#fff;font-size:clamp(1.8rem,4.5vw,2.8rem);margin-bottom:16px;}
+  .closing p{font-size:clamp(1.05rem,2vw,1.3rem);color:#dbeafe;max-width:70ch;margin:0 auto;}
+  .closing .pills{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:24px;}
+  .closing .pills span{
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    padding:10px 18px;border-radius:30px;font-weight:700;font-size:clamp(.9rem,1.6vw,1.05rem);
+  }
+  .closing .pills .v{color:#b8f5c1;}
+
+  /* ===== Animação entrada ===== */
+  .slide.is-active .slide-inner > *{
+    animation:fadeUp .55s ease both;
+  }
+  .slide.is-active .slide-inner > *:nth-child(2){animation-delay:.05s;}
+  .slide.is-active .slide-inner > *:nth-child(3){animation-delay:.1s;}
+  .slide.is-active .slide-inner > *:nth-child(4){animation-delay:.15s;}
+  .slide.is-active .slide-inner > *:nth-child(5){animation-delay:.2s;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+
+  /* ===== Responsivo ===== */
+  @media (max-width:820px){
+    .hero-block{grid-template-columns:1fr;}
+    .cycle{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:560px){
+    .nav .sep{display:none;}
+    .nav button:not(.arrow){font-size:.7rem;padding:6px 8px;}
+    .stage{top:auto;}
+    .task{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Ciclo VIVA <span class="accent">•</span> 9º Ano <span class="accent">•</span> Execução e Auditoria de Resultados</span>
+    </div>
+    <nav class="nav" id="nav" aria-label="Navegação entre blocos">
+      <button data-go="0">Abertura</button>
+      <button data-go="1">Execução</button>
+      <button data-go="2">Auditoria</button>
+      <button data-go="3">Desvios e Melhoria</button>
+      <button data-go="4">Atividade Prática</button>
+      <button data-go="5">Encerramento</button>
+      <span class="sep"></span>
+      <button class="arrow" id="prev" aria-label="Anterior">← Anterior</button>
+      <button class="arrow" id="next" aria-label="Próximo">Próximo →</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= STAGE ================= -->
+<main class="stage">
+  <div class="slides" id="slides">
+
+    <!-- ===== BLOCO 1 — ABERTURA ===== -->
+    <section class="slide" data-block="Abertura">
+      <div class="slide-inner">
+        <span class="eyebrow"><span class="bar"></span>Bloco 1 • Abertura</span>
+        <h1 class="slide-title">Execução e Auditoria de Resultados</h1>
+        <div class="hero-block">
+          <p class="lead">
+            Executar com disciplina e auditar os resultados reais é o que garante coerência
+            entre o plano financeiro/operacional e o desempenho final. O que estava previsto
+            no papel só se transforma em resultado quando a operação acontece com ritmo,
+            controle e leitura honesta dos números.
+          </p>
+          <div class="hero-visual">
+            <div class="mini">
+              <div class="row"><span class="k">Plano</span><span class="v">Previsto</span></div>
+              <div class="row"><span class="k">Execução</span><span class="v">Disciplina</span></div>
+              <div class="row ok"><span class="k">Auditoria</span><span class="v">Realizado</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BLOCO 2 — EXECUÇÃO ===== -->
+    <section class="slide" data-block="Execução">
+      <div class="slide-inner">
+        <span class="eyebrow"><span class="bar"></span>Bloco 2 • Execução sob Pressão</span>
+        <h2 class="slide-title">Execução sob Pressão e Disciplina de Processo</h2>
+        <p class="lead">
+          Planejar é projetar o que deveria acontecer; executar é o que realmente acontece
+          nos momentos de ritmo intenso. Quando o pico de demanda chega, a diferença entre
+          o combinado e o vivido aparece — e é aí que margem, caixa e entrega são ganhos
+          ou perdidos.
+        </p>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3><span class="num">1</span>Planejar vs. Executar</h3>
+            <p>O plano define volume, custos, ritmo e metas. Na execução, decisões rápidas
+            sob pressão podem atalhar etapas, mudar preços e pular registros — afastando
+            a operação do que foi planejado.</p>
+          </div>
+          <div class="card orange">
+            <h3><span class="num">2</span>Falhas de coordenação</h3>
+            <p>Quando a equipe não sabe quem faz o quê no pico, surgem gargalos: filas
+            paradas, retrabalho, produtos prontos sem entrega e atendimento lento —
+            pressão direta sobre o ritmo e a experiência do cliente.</p>
+          </div>
+          <div class="card green">
+            <h3><span class="num">3</span>Gargalos e perdas</h3>
+            <p>Gargalo na finalização e perda de insumos em preparo excessivo reduzem a
+            eficiência: cada minuto parado e cada porção desperdiçada diminuem a margem
+            e o caixa disponível ao fim da operação.</p>
+          </div>
+          <div class="card orange">
+            <h3><span class="num">4</span>Controles frouxos</h3>
+            <p>Saídas, descontos e brindas sem registro abrem brechas no caixa: o dinheiro
+            que deveria estar lá não aparece, e o lucro real fica abaixo do previsto —
+            mesmo com boa venda.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BLOCO 3 — AUDITORIA ===== -->
+    <section class="slide" data-block="Auditoria">
+      <div class="slide-inner">
+        <span class="eyebrow"><span class="bar green"></span>Bloco 3 • Auditoria de Resultados</span>
+        <h2 class="slide-title">Auditoria de Resultados: Planejado vs. Realizado</h2>
+        <p class="lead">
+          Auditar é comparar, com objetividade, o que foi planejado com o que de fato
+          ocorreu na operação — volume, custos, ritmo, caixa e margem. O objetivo não é
+          culpar, e sim encontrar a causa raiz dos desvios em vez de atribuir tudo ao acaso.
+        </p>
+        <table class="compare">
+          <thead>
+            <tr>
+              <th>Indicador</th>
+              <th class="plan">Planejado</th>
+              <th class="real">Realizado</th>
+              <th>Leitura do desvio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Volume de vendas</td>
+              <td>Meta 100%</td>
+              <td class="neg">78% da meta</td>
+              <td>Vendas abaixo do previsto — possível perda por desistência no pico.</td>
+            </tr>
+            <tr>
+              <td>Custos / insumos</td>
+              <td>Previsto no plano</td>
+              <td class="neg">Acima do previsto</td>
+              <td>Preparo excessivo gerou perda e elevou o custo por unidade vendida.</td>
+            </tr>
+            <tr>
+              <td>Ritmo de atendimento</td>
+              <td>Fluido no pico</td>
+              <td class="neg">Gargalo na finalização</td>
+              <td>Fila parada em 40 min de pico gerou desistências e perda de venda.</td>
+            </tr>
+            <tr>
+              <td>Caixa final</td>
+              <td>Conciliação 1:1</td>
+              <td class="neg">Divergente</td>
+              <td>Saídas e descontos não registrados; difícil cruzar caixa com unidades.</td>
+            </tr>
+            <tr>
+              <td>Margem líquida</td>
+              <td>Lucro previsto</td>
+              <td class="neg">Abaixo do previsto</td>
+              <td>Receita menor + custo maior + perdas = margem comprimida.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== BLOCO 4 — DESVIOS E MELHORIA ===== -->
+    <section class="slide" data-block="Desvios e Melhoria">
+      <div class="slide-inner">
+        <span class="eyebrow"><span class="bar"></span>Bloco 4 • Leitura de Desvios e Melhoria</span>
+        <h2 class="slide-title">Leitura de Desvios e Melhoria Contínua</h2>
+        <p class="lead">
+          Todo desvio é um sinal. Ler o desvio é distinguir o problema operacional do
+          problema de controle e do problema de execução — e transformar cada um em
+          correção prática que eleva a previsibilidade do próximo ciclo.
+        </p>
+        <div class="grid grid-3" style="margin-bottom:22px;">
+          <div class="card">
+            <h3><span class="num">A</span>Desvio operacional</h3>
+            <p>Gargalo na finalização e ritmo de atendimento abaixo do necessário no pico.
+            Sintoma: fila, desistência e perda de venda.</p>
+          </div>
+          <div class="card orange">
+            <h3><span class="num">B</span>Desvio financeiro</h3>
+            <p>Perda de insumos e saídas/descontos não registrados. Sintoma: custo acima
+            do previsto e caixa final divergente.</p>
+          </div>
+          <div class="card green">
+            <h3><span class="num">C</span>Desvio de execução</h3>
+            <p>Venda sem registro imediato e coordenação frouxa. Sintoma: impossível
+            cruzar unidades produzidas com unidades consumidas e caixa.</p>
+          </div>
+        </div>
+        <h3 style="color:var(--azul);font-size:clamp(1.1rem,2vw,1.3rem);margin-bottom:10px;">Ciclo de Melhoria Contínua</h3>
+        <div class="cycle">
+          <div class="step"><span class="badge">1</span><h4>Identificar</h4><p>Localizar o desvio no indicador correto (operação, caixa ou execução).</p></div>
+          <div class="step"><span class="badge">2</span><h4>Corrigir</h4><p>Definir uma correção prática, simples e aplicável já na próxima operação.</p></div>
+          <div class="step"><span class="badge">3</span><h4>Acompanhar</h4><p>Monitorar indicadores de controle para confirmar se a correção funciona.</p></div>
+          <div class="step"><span class="badge">4</span><h4>Elevar</h4><p>Aumentar a previsibilidade do próximo ciclo e reduzir o desvio novamente.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BLOCO 5 — ATIVIDADE PRÁTICA ===== -->
+    <section class="slide" data-block="Atividade Prática">
+      <div class="slide-inner">
+        <span class="eyebrow"><span class="bar green"></span>Bloco 5 • Atividade Prática</span>
+        <h2 class="slide-title">Auditoria de Execução e Desvio de Resultados</h2>
+        <div class="badges-row" style="margin-bottom:16px;">
+          <span class="pill g"><span class="ico"></span>Formato: duplas ou trios</span>
+          <span class="pill b"><span class="ico"></span>Foco: causa raiz + plano + indicadores</span>
+        </div>
+
+        <div class="scenario">
+          <span class="tag">Cenário-Problema</span>
+          <h3>Operação de 2 horas do 9º ano — estande de refeições rápidas e bebidas</h3>
+          <p>
+            A operação atingiu <strong>78% da meta de vendas</strong>, mas teve
+            <strong>lucro líquido abaixo do previsto</strong>. Os pontos observados foram:
+          </p>
+          <ul style="list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+            <li style="padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:.45em;width:10px;height:10px;border-radius:3px;background:var(--laranja);"></span>Perda de insumos por <strong>preparo excessivo</strong> e <strong>saídas/descontos não registrados</strong> no caixa.</li>
+            <li style="padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:.45em;width:10px;height:10px;border-radius:3px;background:var(--laranja);"></span><strong>Gargalo na finalização</strong> durante o pico de 40 minutos, gerando <strong>desistências</strong>.</li>
+            <li style="padding-left:22px;position:relative;"><span style="position:absolute;left:0;top:.45em;width:10px;height:10px;border-radius:3px;background:var(--laranja);"></span><strong>Vendas sem registro imediato</strong>, dificultando cruzar caixa final com unidades produzidas e consumidas.</li>
+          </ul>
+        </div>
+
+        <div class="tasks">
+          <div class="task">
+            <div>
+              <h3>Auditar 3 causas raiz do desvio de resultado</h3>
+              <p>Investigar, com evidências da operação, as três frentes: <strong>operação</strong>
+              (ritmo e gargalo no pico), <strong>controle de caixa/custos</strong> (perdas, saídas e
+              descontos não registrados) e <strong>execução</strong> (venda sem registro imediato e
+              coordenação da equipe). Indicar, para cada causa raiz, o efeito sobre margem, caixa
+              e ritmo de atendimento.</p>
+            </div>
+          </div>
+          <div class="task">
+            <div>
+              <h3>Montar um plano de ação corretivo</h3>
+              <p>Definir correções práticas e aplicáveis já na próxima operação para
+              <strong>proteger margem</strong> (reduzir perda de insumos e preparo excessivo),
+              <strong>proteger o fluxo de caixa</strong> (registro imediato de toda saída e desconto)
+              e <strong>proteger o ritmo de atendimento</strong> (quebrar o gargalo de finalização no
+              pico, com papéis e etapas claros).</p>
+            </div>
+          </div>
+          <div class="task">
+            <div>
+              <h3>Definir indicadores de auditoria e 1 ciclo de melhoria contínua</h3>
+              <p>Eleger <strong>indicadores de controle</strong> que permitam auditar a próxima
+              operação (ex.: % da meta atingido, perda de insumos, divergência de caixa, tempo
+              médio de atendimento) e descrever <strong>1 ciclo de melhoria contínua</strong>:
+              identificar o desvio, corrigir, acompanhar o indicador e elevar a previsibilidade
+              do ciclo seguinte.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BLOCO 6 — ENCERRAMENTO ===== -->
+    <section class="slide" data-block="Encerramento">
+      <div class="slide-inner">
+        <span class="eyebrow"><span class="bar"></span>Bloco 6 • Encerramento</span>
+        <div class="closing">
+          <h2>Disciplina, Auditoria e Melhoria Contínua</h2>
+          <p>
+            Sustentar resultados exige <strong>disciplina na execução</strong> (fazer o
+            combinado sob pressão), <strong>rigor na auditoria dos números</strong> (comparar
+            planejado e realizado sem medo da verdade) e <strong>melhoria contínua</strong>
+            (corrigir a causa raiz e elevar a previsibilidade do próximo ciclo).
+          </p>
+          <div class="pills">
+            <span>Execução disciplinada</span>
+            <span class="v">Auditoria rigorosa</span>
+            <span>Melhoria contínua</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ================= FOOTER PROGRESS ================= -->
+<footer class="footerbar">
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  <div class="step-counter"><b id="currName">Abertura</b> &nbsp;•&nbsp; <span id="currPos">1</span> / <span id="totPos">6</span></div>
+</footer>
+
+<script>
+(function(){
+  const slidesEl = document.getElementById('slides');
+  const slides = Array.from(slidesEl.querySelectorAll('.slide'));
+  const navBtns = Array.from(document.querySelectorAll('#nav button[data-go]'));
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const progress = document.getElementById('progress');
+  const currName = document.getElementById('currName');
+  const currPos = document.getElementById('currPos');
+  const totPos = document.getElementById('totPos');
+  const total = slides.length;
+  let current = 0;
+  totPos.textContent = total;
+
+  function go(i){
+    if(i < 0) i = 0;
+    if(i > total - 1) i = total - 1;
+    current = i;
+    slidesEl.style.transform = 'translateX(-' + (i * 100) + '%)';
+    slides.forEach((s,idx)=>s.classList.toggle('is-active', idx===i));
+    navBtns.forEach(b=>{
+      const active = (parseInt(b.dataset.go,10)===i);
+      b.classList.toggle('active', active);
+    });
+    prev.disabled = (i===0);
+    next.disabled = (i===total-1);
+    progress.style.width = (((i+1)/total)*100) + '%';
+    currName.textContent = slides[i].dataset.block;
+    currPos.textContent = i+1;
+    // accessibility
+    slides.forEach((s,idx)=>{
+      s.setAttribute('aria-hidden', idx===i ? 'false':'true');
+    });
+    // rolar topo do slide ao mudar
+    slides[i].scrollTop = 0;
+  }
+
+  // nav por botões de bloco
+  navBtns.forEach(b=>{
+    b.addEventListener('click', ()=>go(parseInt(b.dataset.go,10)));
+  });
+  prev.addEventListener('click', ()=>go(current-1));
+  next.addEventListener('click', ()=>go(current+1));
+
+  // teclado
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='ArrowRight' || e.key==='PageDown'){ e.preventDefault(); go(current+1); }
+    else if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); go(current-1); }
+    else if(e.key==='Home'){ e.preventDefault(); go(0); }
+    else if(e.key==='End'){ e.preventDefault(); go(total-1); }
+  });
+
+  // touch swipe (mobile)
+  let startX = null;
+  slidesEl.addEventListener('touchstart', (e)=>{ startX = e.touches[0].clientX; }, {passive:true});
+  slidesEl.addEventListener('touchend', (e)=>{
+    if(startX===null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if(Math.abs(dx) > 45){
+      if(dx < 0) go(current+1); else go(current-1);
+    }
+    startX = null;
+  });
+
+  // init
+  go(0);
+})();
+</script>
+</body>
+</html>
